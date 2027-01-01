@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Environment files
+.env
+.env.local
+
+# Build outputs
+dist/
+build/
+
+#documentation
+docs/
+docs/_build/
+
+# Learning materials
+learning/
+
+# Media / Uploaded files
+backend/media/doctor_letters/*
+!backend/media/doctor_letters/.gitkeep
+backend/private_uploads/
+backend/private_face_references/
+backend/models/face/*.onnx
+backend/models/face/*.download
+
+
+# SQLite database if used
+*.db
+*.sqlite3
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
