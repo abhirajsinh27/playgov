@@ -192,7 +192,6 @@ Run migrations and seed the development database:
 
 ```powershell
 cd backend
-set DEMO_PASSWORD=PlayGovDemo-123
 python -m app.cli seed-demo
 ```
 
@@ -200,6 +199,9 @@ If `DEMO_PASSWORD` is omitted, the seed command generates a password and prints
 it once. The generated password is not written to audit logs or files. Run the
 command again to verify idempotence; it will not duplicate the demo accounts or
 registrations.
+
+To choose a local demo password in PowerShell, set it with
+`$env:DEMO_PASSWORD = "your-local-demo-password"` before running the command.
 
 Remove only the demo accounts and demo-created operational records:
 
@@ -291,8 +293,7 @@ npm run dev
 - Create the initial administrator with `python -m app.cli create-super-admin --email owner@your-domain.com`; omit `--password` to enter it through a hidden prompt.
 - In development, `python -m app.cli seed-demo` creates an idempotent demo dataset. It generates and displays one demo password only on first run; set `DEMO_PASSWORD` to provide one. `python -m app.cli reset-demo` removes only the named demo accounts and unreferenced demo facilities, and is restricted to development.
 - Schedule `python -m app.cli purge-expired-data` to enforce the medical-letter retention period (180 days by default). `--retention-days` overrides that value.
-- Citizens create their own accounts through the public signup page.
-- Sign in as super admin to add/remove accounts from **Staff & Roles**, create complexes and sports from **Facilities Catalog**, and manage applications from **Registrations**. Manual applications still require normal clearance review and payment.
+- Citizens create their own accounts through the public signup page. Sign in as super admin to create and manage complex managers, deactivate/reactivate accounts, create complexes and sports, and manage applications. Manual applications still require normal clearance review and payment.
 
 ---
 
@@ -315,8 +316,14 @@ npm run dev
 | `/facilities/{facility_id}/sports/{sport_id}` | `PATCH` | Complex Manager / Super Admin | Edit sport name, description, and pricing within a managed complex |
 | `/facilities/{facility_id}/sports/{sport_id}` | `DELETE` | Super Admin | Delete a sport and its registrations, attendance, and uploaded letters |
 | `/facilities/sports/{id}/schedule` | `PATCH` | Complex Manager / Super Admin | Set the daily attendance window for a sport at a managed complex |
-| `/admin/users` | `POST` | Super Admin | Create a citizen, complex manager, or super-admin account |
-| `/admin/users/{id}` | `DELETE` | Super Admin | Delete an account and its registrations and attendance |
+| `/admin/users` | `GET` | Super Admin / Complex Manager | List users within the caller's permitted scope |
+| `/admin/users/{id}/active` | `PATCH` | Super Admin | Deactivate or reactivate an account |
+| `/admin/citizens` | `GET` | Super Admin | Search and list citizen accounts |
+| `/admin/managers` | `GET` | Super Admin | List complex manager accounts |
+| `/admin/managers` | `POST` | Super Admin | Create a complex manager for a facility |
+| `/admin/managers/{id}` | `PATCH` | Super Admin | Update manager name or assigned facility |
+| `/admin/managers/{id}/active` | `PATCH` | Super Admin | Deactivate or reactivate a manager |
+| `/admin/managers/{id}/reset-password` | `POST` | Super Admin | Issue a temporary manager password |
 | `/registrations/all` | `GET` | Admin | List registrations in the admin's permitted scope |
 | `/registrations/` | `POST` | Citizen | Submit registration with medical clearance and optional consented webcam face enrollment |
 | `/registrations/admin` | `POST` | Super Admin | Create a pending, unpaid citizen registration with required medical clearance |
